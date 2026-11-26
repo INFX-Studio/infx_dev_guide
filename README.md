@@ -61,6 +61,7 @@ inFX 스타일에 맞는 코드를 생성한다.
 | [`INFX_ATTENDANCE_SYSTEM_GUIDE.md`](INFX_ATTENDANCE_SYSTEM_GUIDE.md) | 출퇴근 SaaS 시스템 구조 및 설계 |
 | [`INFX_ASSET_LIBRARY_GUIDE.md`](INFX_ASSET_LIBRARY_GUIDE.md) | TOTAL_LIBRARY 에셋 라이브러리 구조 및 펍툴 자동 아카이빙 설계 |
 | [`INFX_AUTO_TIMELOG_GUIDE.md`](INFX_AUTO_TIMELOG_GUIDE.md) | 자동 타임로그 종합 가이드 (알고리즘, 구현 계획, 상태, 문제점) |
+| [`INFX_PROJECT_ARCHIVING_GUIDE.md`](INFX_PROJECT_ARCHIVING_GUIDE.md) | 완료 프로젝트 아카이빙 규칙 (분류, 절차, 복원, 전사 공지안) |
 
 ### 📖 문서 & 참고
 
