@@ -165,8 +165,13 @@
 HDD를 연결하지 않고도 "어떤 파일이 어느 HDD에 있는지" 찾을 수 있어야 함.
 
 - 매니페스트
-  - 파일 경로, 크기, 수정 시각, 해시, HDD 라벨을 담은 목록 파일
-  - HDD 안과 스토리지(`M:/show/_archived/_catalog/{프로젝트}`)에 모두 보관
+  - 파일 경로, 크기, 수정 시각, 해시, HDD 라벨을 담은 목록 파일. 아카이빙 툴이 항목 완료 때마다 자동 갱신
+  - HDD별: 각 HDD 최상위의 `{프로젝트}_manifest_{HDD 라벨}.csv` (그 HDD에 든 파일만)
+  - 통합본: `M:/show/_archived/_catalog/{프로젝트}/{프로젝트}_manifest_all.csv` (모든 HDD)
+- HDD 표식 파일
+  - 각 HDD 최상위의 `INFX_ARCHIVE_LABEL.txt`에 라벨 기록
+  - 툴이 HDD를 연결할 때 이 파일로 라벨을 확인하므로 삭제·수정 금지
+- 툴의 `이 항목이 있는 HDD 보기`로 샷·에셋별 HDD 라벨 확인 가능 (복원 시 7절 3단계에 사용)
 - 프로젝트 기록서
   - 아카이빙 일자, HDD 라벨 목록, 보관 위치
   - 사용 소프트웨어 버전(Maya, Houdini, Katana, Nuke, Unreal, 렌더러, OCIO 설정, Flova 커밋)
