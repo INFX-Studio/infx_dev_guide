@@ -62,6 +62,7 @@ inFX 스타일에 맞는 코드를 생성한다.
 | [`INFX_ASSET_LIBRARY_GUIDE.md`](INFX_ASSET_LIBRARY_GUIDE.md) | TOTAL_LIBRARY 에셋 라이브러리 구조 및 펍툴 자동 아카이빙 설계 |
 | [`INFX_AUTO_TIMELOG_GUIDE.md`](INFX_AUTO_TIMELOG_GUIDE.md) | 자동 타임로그 종합 가이드 (알고리즘, 구현 계획, 상태, 문제점) |
 | [`INFX_PROJECT_ARCHIVING_GUIDE.md`](INFX_PROJECT_ARCHIVING_GUIDE.md) | 완료 프로젝트 아카이빙 규칙 (분류, 절차, 복원, 전사 공지안) |
+| [`INFX_AI_API_GUIDE.md`](INFX_AI_API_GUIDE.md) | 사내 AI 모델(`INFX-Code`) API 호출 방법 (인증, endpoint, 예제, 오류 대응) |
 
 ### 📖 문서 & 참고
 
@@ -109,6 +110,7 @@ AI 에이전트가 코드를 작성할 때 이 저장소의 규칙을 자동으�
 | 개발 환경/경로 확인 | `INFX_INFRA_GUIDE.md` |
 | URL Handler 관련 | `INFX_URL_HANDLER_GUIDE.md` |
 | 자동 타임로그 관련 | `INFX_AUTO_TIMELOG_GUIDE.md` |
+| 사내 AI API 호출 | `INFX_AI_API_GUIDE.md` |
 | 문서 작성 (BookStack) | `INFX_BOOKSTACK_STYLE_GUIDE.md` |
 
 ---
