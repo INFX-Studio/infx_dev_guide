@@ -219,7 +219,7 @@ qwen
 
 | 기능 | 위치 | 내용 |
 | --- | --- | --- |
-| 파일 삭제 체커 AI 검토 | `flova/utils/file_deletion_checker/ai_review.py`, `validuck/plugins/file_deletion_checker.py` | 매시 삭제 요약 보고에서 복구 확인이 필요해 보이는 삭제 항목을 골라 'AI 검토 권장' 표로 덧붙임. JSON schema 출력, id 응답, 200건 단위 분할, 실패 시 'AI 판단 실패' 표기 |
+| 파일 삭제 체커 AI 검토 | `flova/utils/file_deletion_checker/ai_review.py`, `validuck/plugins/file_deletion_checker.py` | 매시 삭제 요약 보고에서 복구 확인이 필요해 보이는 삭제 항목을 골라 'AI 검토 권장' 목록으로 덧붙임. JSON schema 출력, id 응답, 200건 단위 분할, 실패 시 'AI 판단 실패' 표기 |
 
 ---
 
