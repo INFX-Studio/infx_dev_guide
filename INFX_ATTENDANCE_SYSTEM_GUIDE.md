@@ -1023,6 +1023,27 @@ if correction_approver and correction_approver.get('id') == approver_id:
 | 팀장 | 요청자의 `sg_part_supervisor` | 요청자의 실장이 승인 |
 | 실장 또는 supervisor 미지정자 | 없음 | `sg_part_supervisor` 비어있음 → 신청 직후 자동 승인/확정 |
 
+#### 변경 알림 대상 조회 (웹 push)
+
+근태 신청·처리 변경을 실시간으로 알릴 사용자(신청자·승인담당자) 판정은 flova에서만 함. 웹은 반환된 id 목록으로 발행만 하고 승인담당자를 직접 계산하지 않음.
+
+| 메서드 | 사용 시점 | 반환 | 승인담당자 판정 원천 |
+|--------|----------|------|---------------------|
+| `Attendance.get_requester_notify_user_ids(sg_user)` | 신청자가 수행한 출근 정정·연속근무·외근·야근 신청, 퇴근 취소, 야근 반려 후 포기 | `[신청자 id, 승인담당자 id]` | `resolve_user_approver(strict=True)`로 Redis SGUserCache만 사용. session 사용자의 `sg_part_supervisor`는 사용하지 않음 |
+| `Attendance.get_request_record_notify_user_ids(request_log)` | 승인담당자가 처리한 승인·반려 | `[신청자 id, 승인담당자 id]` | 이미 읽은 레코드에서 `_get_request_approver_from_record()` 기준(`sg_approver` 우선, 없으면 신청자의 `sg_part_supervisor` 첫 번째) |
+| `HolidayWorkService.get_requester_notify_user_ids(user)` | 신청자가 수행한 휴일근무 신청(사전·당일)·취소·포기 | `[신청자 id, 승인담당자 id]` | 신청 생성과 같은 `_resolve_user_and_approver()`로 사용자 cache만 사용 |
+| `Attendance.get_change_notify_user_ids(users)` | 위 메서드의 공통 id 수집 | 입력 순서를 유지한 중복 없는 id 목록 | - |
+
+- 승인담당자가 없는 신청(자동 승인/확정)은 신청자 id만 반환함.
+- 휴일근무 승인·반려는 생성된 처리 레코드의 `sg_approver`가 실제 처리자이므로 `get_request_record_notify_user_ids()`에 처리 레코드를 넘김.
+- 휴일근무 취소·포기는 처리 레코드의 `sg_approver`가 신청자 본인이므로 신청자 기준 메서드를 사용함. 승인·반려 권한이 현재 승인담당자에게만 있으므로 현재 승인담당자에게 알리면 충분함.
+- 한계 1: Redis 파티션 cache record에는 `sg_user.HumanUser.sg_part_supervisor`가 없으므로, `sg_approver`가 비어 있는 과거 신청을 처리하면 신청자 id만 반환함. 처리한 승인담당자의 다른 창은 기존 polling으로 갱신됨.
+- 한계 2: 휴일근무 신청 후 신청자의 `sg_part_supervisor`가 바뀐 경우, 취소·포기 알림은 신청 당시 승인담당자가 아닌 현재 승인담당자에게 감. 신청 당시 승인담당자의 화면은 기존 polling으로 갱신됨.
+- 대상 조회는 cache 또는 이미 읽은 레코드만 사용하고 ShotGrid를 조회하지 않음. cache에서 승인담당자를 확인할 수 없으면 예외를 발생시킴(승인담당자 없음으로 취급 금지).
+- 웹은 쓰기 성공 직후 같은 id 목록으로 `attendance`와 `notifications` topic을 발행함. 대상 조회 예외는 경고 로그만 남기고 발행을 생략하며, 이미 성공한 쓰기의 응답은 바꾸지 않음.
+- 전원 대상(`user_ids=None`) 발행 금지. 서버 순간 부하 방지 목적.
+- 승인담당자와 무관한 본인 기록 변경(일반 출근·퇴근, 저녁식사 안함, 근태 미비 사유서)은 기존대로 본인에게 `attendance` topic만 발행함.
+
 ### 4.9 불변성 규칙
 
 - **모든 레코드는 생성 후 수정하지 않음**
