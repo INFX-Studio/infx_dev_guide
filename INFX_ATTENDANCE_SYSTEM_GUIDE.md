@@ -1243,7 +1243,9 @@ if correction_approver and correction_approver.get('id') == approver_id:
 - 위 Attendance partition metadata와 rolling reconcile 규칙은 출퇴근 조회 경로와 주 단위 조회를 위해 계속 유지한다. 다만 이 규칙은 더 이상 휴일근무 기능의 선행 조건이나 활성화 조건이 아니다.
 - `휴일근무 신청함`과 `휴일근무 승인 요청`은 `/attendance/list`에서 사용자가 명시적으로 열 때만 ShotGrid를 조회한다.
 - 공통 네비게이션 바의 오늘 날짜를 선택하면 동작 메뉴를 표시한다. `휴일 근무 신청` 메뉴에서 다가오는 신청 가능 휴일을 월별 캘린더로 보여 주는 휴일근무 modal을 열며, 출퇴근 페이지 날짜 dropdown이나 화면 하단의 별도 고정 진입 버튼은 사용하지 않는다.
-- Notification page, navbar count, page-load request, background polling 및 generic pending behavior에는 Holiday Work를 연결하지 않는다.
+- 알림 화면(Notification page)은 휴일근무 승인 요청 목록과 본인 `휴일근무 신청함`을 함께 표시함. 초기 진입은 Redis 파티션 cache, 신청·승인 직후 재조회는 ShotGrid를 사용함.
+- 휴일근무 신청·승인·반려·취소·포기 시 §4.8 「변경 알림 대상 조회 (웹 push)」 규칙에 따라 신청자와 승인담당자에게 `attendance`, `notifications` topic을 발행함.
+- 공통 네비게이션 바의 승인 대기 건수(navbar count), page-load request, background polling, generic pending behavior에는 Holiday Work를 연결하지 않음.
 
 #### Web endpoint와 feature flag
 
