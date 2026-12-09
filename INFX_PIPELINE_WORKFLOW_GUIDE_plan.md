@@ -187,6 +187,43 @@ INFX 파이프라인 및 워크플로우 가이드는 INFX(아이엔에프엑스
 3. 표시 순서: 구역 → 노드 이름 → 설명 → 이전 단계 / 다음 단계
 4. 현재 설명 문구는 AI가 일반적인 VFX 공정 기준으로 쓴 초안. INFX의 실제 업무 범위와 다른 부분은 수정 필요 (확인 필요)
 
+### 3.13 파이프라인 규칙
+
+가이드 본문에 포함할 업무 규칙. 사용자가 정한 내용 그대로 기록
+
+#### 3.13.1 에셋 퍼블리시: Arnold `.tx` 변환 (확정, 2026-12-09)
+
+1. 적용 대상: Arnold 렌더러(5.x 이상)를 사용하는 에셋
+2. `.tx` 변환은 반드시 에셋 퍼블리시 단계에서 진행
+3. 이미 `.tx`로 변환되어 텍스처로 연결되어 있어도 무조건 다시 변환
+4. 변환 절차
+   1. 텍스처 경로를 오리지널 텍스처로 교체
+   2. 기존 `.tx` 전부 삭제
+   3. `.tx` 새로 생성. 이때 컬러스페이스 변환 적용
+   4. 새로 만든 `.tx`를 텍스처로 연결
+   5. 텍스처 노드의 colorSpace를 `Raw`로 변경
+5. 원칙
+   - `.tx` 생성하는 쪽에서 컬러스페이스 적용
+   - `.tx` 이용하는 쪽에서는 `Raw`만 적용
+   - 컬러스페이스 2번 적용 오류 방지. 2번 적용 시 약 11배 어두워짐(까맣게 탐)
+6. 이유
+   - Arnold의 약속: `.tx`는 이미 색 변환이 끝난 파일. `.tx` 생성 시 색 변환을 미리 할 것을 권장
+   - 비유: `.tx`는 이미 간이 된 음식, `Raw`는 소금 없이 그대로 먹기, 2번 적용은 먹을 때 소금을 또 쳐서 더 짜짐
+7. DCC별 동작
+   - Maya: `MtoA`가 `.tx`를 알아서 `Raw`로 처리. 노드 colorSpace 설정과 무관(중요). Maya 사용자는 따로 할 일 없음
+   - Katana·Houdini: `.tx`를 `sRGB` 또는 `auto`로 읽음. `auto`도 16bit `.tx`를 `sRGB`로 판단. 결과적으로 색 변환이 두 번 적용됨
+8. 공식 근거
+   - Arnold 5.0.0 / MtoA 5.0.0: `.tx`는 렌더링 공간이라고 가정 (ARNOLD-11246)
+   - Arnold 5.0.0 / MtoA 5.0.0: `.tx` 사용 시 색 변환 무시 (ARNOLD-4107)
+   - Arnold 5.0.0 / MtoA 5.0.0: 기본 렌더링 공간이 ACEScg로 변경
+   - 출처: [MtoA 5.0.0 release notes](https://help.autodesk.com/cloudhelp/ENU/AR-Maya/files/am-Arnold_for_Maya_User_Guide/release-notes/am-5x/arnold_for_maya_am_5x_am_500_html.html)
+   - Arnold 공식 문서: `.tx`에는 색 변환이 이미 들어 있다고 가정. 출처: [Arnold Textures 설정](https://help.autodesk.com/cloudhelp/ENU/AR-Core/files/ac-render-settings/arnold_user_guide_ac_render_settings_ac_textures_settings_html.html)
+   - MtoA 공식 문서: auto-TX는 `.tx` 생성 시 색 변환. 출처: [MtoA Textures](https://help.autodesk.com/cloudhelp/ENU/AR-Maya/files/am-Arnold_for_Maya_User_Guide/arnold_for_maya_textures_html.html)
+   - Arnold 공식 문서: `auto`는 비트 수로 판단(8·16bit 정수형 = `sRGB`). 출처: [Arnold for Houdini Textures](https://help.autodesk.com/cloudhelp/ENU/AR-Houdini/files/arnold_for_houdini_ah_Textures_html.html)
+9. 다이어그램 표시 (확정, 2026-12-09)
+   - 최상위 워크플로우에 "에셋 퍼블리시" 노드가 없어 룩뎁 노드 팝오버에 요약 1줄 표시
+   - 상세 내용은 에셋 제작 하위 워크플로우를 만들 때 퍼블리시 단계 노드로 이동
+
 ## 4. 미결 사항
 
 ### 4.1 파이프라인 내용
@@ -272,3 +309,9 @@ INFX 파이프라인 및 워크플로우 가이드는 INFX(아이엔에프엑스
 - 2026-12-03: 턴오버 제외 후 다시 추가, 범례 제거, 팝오버에 단계별 설명 추가(3.12절)
 - 진행 방식 확정(5.1절): 최상위 워크플로우 하나를 먼저 만들고 보완하며 완성
 - hover 강조 표현 확정(3.7절 6항): 나머지 약간 흐림, 화살표 두께·속도·색상·아이콘 디테일 증가, 팝오버 보강. B15~B17 신규 추가
+
+### 2026-12-09
+
+- 파이프라인 규칙 절(3.13절) 신설
+- 에셋 퍼블리시 규칙 확정(3.13.1절): Arnold `.tx`는 퍼블리시 때 오리지널 텍스처 기준으로 항상 재생성, 생성 시 컬러스페이스 적용, 사용 시 `Raw`
+- 룩뎁 노드 팝오버에 요약 1줄 추가. 표시 방식 확정(3.13.1절 9항)
