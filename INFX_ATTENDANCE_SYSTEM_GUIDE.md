@@ -1059,8 +1059,28 @@ if correction_approver and correction_approver.get('id') == approver_id:
   - 웹은 발행 날짜를 위해 근무일을 새로 판정하거나 추가 조회하지 않음.
 - 조회자 조회·발행 예외는 경고 로그만 남기고 발행을 생략하며, 이미 성공한 쓰기의 응답은 바꾸지 않음.
 - 화면은 신호를 2초 단위로 묶어 재조회하고, 화면이 비활성(탭 숨김, 앱 포커스 없음)이면 재조회하지 않음.
-- 한계 1: 이벤트 데몬·배치·ShotGrid 직접 수정으로 바뀐 기록은 발행되지 않음. 일 보기의 60초 주기 조회로 반영됨.
+- 한계 1: 웹 요청이 아닌 경로(배치, ValiDuck, 데스크톱 앱, ShotGrid 직접 수정)의 변경은 웹이 발행하지 않음. 아래 「이벤트 데몬 변경 알림」으로 발행됨.
 - 한계 2: 승인 처리 요청에 날짜가 없으면 현재 업무일로 발행됨. 과거 날짜 신청을 처리한 경우 해당 날짜 조회자는 60초 주기 조회로 반영됨.
+
+#### 이벤트 데몬 변경 알림 (cache 플러그인 push)
+
+웹 요청이 아닌 경로의 변경도 화면에 반영되도록, SG 이벤트 데몬의 cache 플러그인이 Redis partition cache 저장 후 신호를 발행함. 발행 함수는 `flova.timelog.works_push`에 둠.
+
+| 플러그인 | 대상 | 발행 |
+|----------|------|------|
+| `create_sg_attendance_record_cache.py` (출퇴근 기록) | 레코드의 `sg_user` | `attendance` → 해당 사용자, `attendance:day` → 레코드 날짜의 일 보기 조회자 |
+| `create_sg_paid_leave_cache.py` (휴가) | 레코드의 `sg_user` | 위와 동일 |
+| `create_sg_timelog_cache.py` (TimeLog) | 레코드의 `user` | `timelog` → 해당 사용자 |
+
+- 사용자·날짜는 플러그인의 기존 레코드 조회에 사용자 필드를 추가해 얻음. 발행을 위한 추가 ShotGrid 조회 금지.
+- 삭제 이벤트는 저장 전 cache에서 찾은 레코드의 사용자·날짜를 사용함. 날짜 필드 변경 이벤트는 변경 전·후 날짜를 모두 포함함.
+- 한 번의 플러그인 실행이 처리한 이벤트 전체를 모아 cache 저장 성공 후 1회 발행함. cache 저장이 실패하면 발행하지 않음.
+- 사용자를 알 수 없는 이벤트는 발행 대상에서 제외함. 전원 대상 발행 금지.
+- 발행·조회자 조회·날짜 변환 예외는 경고 로그만 남기고 넘어가며, cache 저장 결과에는 영향을 주지 않음. 플러그인의 수집 단계에는 예외가 날 수 있는 변환을 두지 않음.
+- 채널(`infx-works:push`), topic, 조회자 키(`infx-works:watch:attendance-day:<YYYY-MM-DD>`)는 웹(`push_events.py`, `day_watch.py`)과 flova(`works_push.py`)에 각각 정의되어 있음. 한쪽을 바꾸면 다른 쪽도 함께 바꿈.
+- 웹 요청으로 생긴 변경은 웹 발행(즉시)과 데몬 발행(이벤트 처리 후)으로 신호가 두 번 전달됨. 웹 발행은 즉시 반영을 위해 유지함.
+- cache 재생성 도구(reconcile, rebuild)는 사용자를 모르는 파티션 단위 작업이므로 발행하지 않음.
+- 배포 순서: flova 반영 → sg_event_framework 반영 → 데몬 재시작. flova가 먼저 반영되지 않으면 플러그인 import가 실패함.
 
 ### 4.9 불변성 규칙
 
