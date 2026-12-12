@@ -220,9 +220,11 @@ qwen
 | 기능 | 위치 | 내용 |
 | --- | --- | --- |
 | 파일 삭제 체커 AI 검토 | `flova/utils/file_deletion_checker/ai_review.py`, `validuck/plugins/file_deletion_checker.py` | 매시 삭제 요약 보고에서 복구 확인이 필요해 보이는 삭제 항목을 골라 'AI 검토 권장' 목록으로 덧붙임. JSON schema 출력, id 응답, 200건 단위 분할, 실패 시 'AI 판단 실패' 표기 |
+| INFX Works AI 진단 | `project_timelog_web/backend/ai_diagnosis/`, `project_timelog_web/desktop/src/main/ai-diagnosis/` | 트레이 메뉴 'AI 진단'에서 해당 PC를 대화형으로 점검. 웍스 서버가 중계(API key는 서버 `backend/.infx_api_key`), tool calling으로 읽기·쓰기 도구 실행, `sg_infx_code_admin` 관리자만 사용. 상세는 `project_timelog_web/SG_AMI_INTEGRATED.md` 8.6절 |
 
 ---
 
 ## 변경 이력
 
 - 2026-11-27: 최초 작성 (`INFX-Code`, 8080 vLLM 직접 서비스 기준)
+- 2026-12-12: 사용 사례에 INFX Works AI 진단 추가, 접속 허용 IP에 웍스 서버(`192.168.10.27`) 추가 필요
