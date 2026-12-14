@@ -89,7 +89,7 @@ def split_aliases(value):
 2. 이미 표시된 구간과 겹치는 짧은 표기는 표시하지 않음
 3. 영문은 대소문자 구분 없이 매칭하고, 앞뒤가 영문·숫자인 경우는 제외(단어 경계). 예: `TD`는 `TDS` 안에서 매칭하지 않음
 4. 한글은 조사가 붙어도 매칭. 예: `턴오버가`, `턴오버를`의 `턴오버`
-5. 같은 화면(하위 화면 포함 1개 view)에서 같은 레코드는 처음 나온 위치 1회만 표시. 반복 밑줄로 본문이 산만해지는 것 방지
+5. 같은 텍스트 묶음(문단, 노드 이름 1개, 팝오버 설명 1개 등)에서 같은 레코드는 처음 나온 위치 1회만 표시. 반복 밑줄로 본문이 산만해지는 것 방지
 6. 매칭 제외 영역: 입력창, 버튼, 링크, 코드 블록, 이미 다른 팝오버가 연결된 요소, 용어 팝오버 내부
 
 ### 4.4 표시와 동작
@@ -111,7 +111,20 @@ def split_aliases(value):
 
 | 앱 | 적용 범위 | 상태 |
 | --- | --- | --- |
-| INFX 파이프라인 워크플로우 페이지 | 본문·노드 팝오버 설명 | 계획 |
+| INFX 파이프라인 워크플로우 페이지 | 노드 이름(하위 화면이 있는 노드 제외), 노드 팝오버 설명 | 적용 (2026-12-14) |
+
+### 4.6 INFX Works 조회 API
+
+| 항목 | 내용 |
+| --- | --- |
+| URL | `GET /api/glossary/terms` |
+| 인증 | 로그인 필요. 비로그인 401 |
+| 캐시 | Redis key `sg:glossary:terms`, 600초 |
+| 응답 | `{'status': True, 'data': {'terms': [{'id', 'name', 'type', 'summary', 'description', 'aliases'}]}}` |
+| 구현 | `project_timelog_web/backend/timelog/glossary_service.py`, `api_views_glossary.py` |
+
+- `name`은 `code`, `type`은 `sg_term_type`, `summary`는 `sg_summary`, `aliases`는 4.2절 규칙으로 분리한 목록
+- `code`가 빈 레코드는 응답에서 제외
 
 - 새 앱에 적용하면 위 표에 행 추가
 
@@ -119,4 +132,5 @@ def split_aliases(value):
 
 | 날짜 | 내용 |
 | --- | --- |
+| 2026-12-14 | 파이프라인 워크플로우 페이지 적용, INFX Works 조회 API(4.6절) 추가 |
 | 2026-12-14 | 최초 작성. `CustomNonProjectEntity27`(`INFX Glossary`) 및 필드 생성, 앱 활용 가이드라인 작성, `턴오버` 등록 |
