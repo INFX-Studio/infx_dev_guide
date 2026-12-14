@@ -29,7 +29,7 @@
 
 ## 2. 사용 규칙
 
-1. API key는 코드, 문서, git, 메신저에 남기지 않습니다. 환경변수 `INFX_API_KEY`에서 읽습니다.
+1. API key는 코드, 문서, git, 메신저에 남기지 않습니다. 환경변수 `INFX_CODE_KEY`에서 읽습니다.
 2. 무검열 모델이므로 일반 사용자에게 직접 노출하는 서비스에 연결하지 않습니다.
 3. 서버는 대화를 기억하지 않습니다. 이어지는 대화는 이전 메시지를 `messages`에 매번 포함합니다.
 4. 아래 4절의 endpoint만 사용합니다.
@@ -43,7 +43,7 @@
 ### Windows (영구 설정)
 
 ```powershell
-setx INFX_API_KEY "<발급받은 API key>"
+setx INFX_CODE_KEY "<발급받은 API key>"
 ```
 
 > ⚠️ **주의**: `setx`는 이미 열린 터미널과 실행 중인 프로세스에는 반영되지 않습니다. 새 터미널을 열고 프로그램(예: 밸리덕)을 다시 실행해야 합니다.
@@ -51,13 +51,13 @@ setx INFX_API_KEY "<발급받은 API key>"
 ### 현재 터미널에만 적용
 
 ```powershell
-$env:INFX_API_KEY = "<발급받은 API key>"
+$env:INFX_CODE_KEY = "<발급받은 API key>"
 ```
 
 ### 연결 확인
 
 ```powershell
-curl.exe -i http://192.168.10.17:8080/v1/models -H "Authorization: Bearer $env:INFX_API_KEY"
+curl.exe -i http://192.168.10.17:8080/v1/models -H "Authorization: Bearer $env:INFX_CODE_KEY"
 ```
 
 | 결과 | 의미 |
@@ -111,7 +111,7 @@ def chat(content: str, system: str | None = None, timeout: int = 120) -> str:
     messages.append({'role': 'user', 'content': content})
     response = requests.post(
         f'{BASE_URL}/chat/completions',
-        headers={'Authorization': f'Bearer {os.environ["INFX_API_KEY"]}'},
+        headers={'Authorization': f'Bearer {os.environ["INFX_CODE_KEY"]}'},
         json={
             'model': MODEL,
             'messages': messages,
@@ -157,7 +157,7 @@ body['structured_outputs'] = {'choice': ['참', '거짓']}
 ```python
 response = requests.post(
     f'{BASE_URL}/chat/completions/batch',
-    headers={'Authorization': f'Bearer {os.environ["INFX_API_KEY"]}'},
+    headers={'Authorization': f'Bearer {os.environ["INFX_CODE_KEY"]}'},
     json={'model': MODEL, 'max_tokens': 500, 'chat_template_kwargs': {'enable_thinking': False},
           'messages': [[{'role': 'user', 'content': '질문 1'}],
                        [{'role': 'user', 'content': '질문 2'}]]},
@@ -169,15 +169,15 @@ for choice in response.json()['choices']:
 
 ### OpenAI SDK / Anthropic SDK / curl
 
-- OpenAI SDK: `OpenAI(base_url='http://192.168.10.17:8080/v1', api_key=os.environ['INFX_API_KEY'])`, vLLM 전용 값은 `extra_body`에 넣습니다.
-- Anthropic SDK: `Anthropic(base_url='http://192.168.10.17:8080', auth_token=os.environ['INFX_API_KEY'])` - `base_url`에 `/v1`을 넣지 않고, `api_key` 대신 `auth_token`을 씁니다(`x-api-key` 헤더는 인증되지 않음).
+- OpenAI SDK: `OpenAI(base_url='http://192.168.10.17:8080/v1', api_key=os.environ['INFX_CODE_KEY'])`, vLLM 전용 값은 `extra_body`에 넣습니다.
+- Anthropic SDK: `Anthropic(base_url='http://192.168.10.17:8080', auth_token=os.environ['INFX_CODE_KEY'])` - `base_url`에 `/v1`을 넣지 않고, `api_key` 대신 `auth_token`을 씁니다(`x-api-key` 헤더는 인증되지 않음).
 - 이미지 입력, tool calling, streaming, Responses 예제는 `/v1/help`를 참고합니다.
 
 ### 앱 연결 (Qwen Code 등 OpenAI 호환 앱)
 
 ```powershell
 $env:OPENAI_BASE_URL = "http://192.168.10.17:8080/v1"
-$env:OPENAI_API_KEY  = $env:INFX_API_KEY
+$env:OPENAI_API_KEY  = $env:INFX_CODE_KEY
 $env:OPENAI_MODEL    = "INFX-Code"
 qwen
 ```
@@ -228,3 +228,4 @@ qwen
 
 - 2026-11-27: 최초 작성 (`INFX-Code`, 8080 vLLM 직접 서비스 기준)
 - 2026-12-12: 사용 사례에 INFX Works AI 진단 추가, 접속 허용 IP에 웍스 서버(`192.168.10.27`) 추가 필요
+- 2026-12-14: API key 환경변수 이름을 `INFX_API_KEY`에서 `INFX_CODE_KEY`로 변경
