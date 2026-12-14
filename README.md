@@ -56,6 +56,7 @@ inFX 스타일에 맞는 코드를 생성한다.
 | 파일 | 설명 |
 |------|------|
 | [`INFX_SHOTGRID_GUIDE.md`](INFX_SHOTGRID_GUIDE.md) | ShotGrid API 연결 및 사용 방법 |
+| [`INFX_GLOSSARY_GUIDE.md`](INFX_GLOSSARY_GUIDE.md) | ShotGrid `INFX Glossary` 용어 사전 스키마, 등록 규칙, 앱 활용 가이드라인 |
 | [`INFX_DEADLINE_PLUGIN_GUIDE.md`](INFX_DEADLINE_PLUGIN_GUIDE.md) | Deadline 렌더 플러그인 개발 규칙 |
 | [`INFX_URL_HANDLER_GUIDE.md`](INFX_URL_HANDLER_GUIDE.md) | `flovac://`, `flovaw://` 커스텀 프로토콜 시스템 |
 | [`INFX_ATTENDANCE_SYSTEM_GUIDE.md`](INFX_ATTENDANCE_SYSTEM_GUIDE.md) | 출퇴근 SaaS 시스템 구조 및 설계 |
